@@ -1,0 +1,22 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        preset: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew bundle install --no-upgrade
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - run: ctest --preset ${{ matrix.preset }}
+      - name: Check formatting, static analysis and documentation
+        if: matrix.preset == 'debug'
+        run: cmake --build --preset debug --target format-check tidy docs
