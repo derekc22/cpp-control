@@ -5,7 +5,7 @@ find_program(CLANG_TIDY clang-tidy HINTS "${brew_prefix}/opt/llvm/bin")
 set(source_dirs include src examples tests)
 foreach(dir IN LISTS source_dirs)
     file(GLOB_RECURSE files CONFIGURE_DEPENDS
-        "${dir}/*.cpp" "${dir}/*.hpp" "${dir}/*.h")
+        "${dir}/*.cpp" "${dir}/*.hpp" "${dir}/*.tpp" "${dir}/*.h")
     list(APPEND project_files ${files})
 endforeach()
 
@@ -50,7 +50,7 @@ if(Doxygen_FOUND)
     set(DOXYGEN_HAVE_DOT NO)
     set(DOXYGEN_WARN_IF_UNDOCUMENTED YES)
     set(DOXYGEN_USE_MDFILE_AS_MAINPAGE "${PROJECT_SOURCE_DIR}/README.md")
-    doxygen_add_docs(docs README.md include/control
+    doxygen_add_docs(docs README.md include
         COMMENT "Generating API documentation")
 else()
     message(STATUS "Doxygen unavailable. Install doxygen and reconfigure to enable docs.")

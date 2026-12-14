@@ -1,4 +1,6 @@
 brew "cmake"
+brew "pkgconf"
+brew "cppad"
 brew "eigen"
 brew "openblas"
 brew "slicot"

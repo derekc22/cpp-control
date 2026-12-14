@@ -6,4 +6,4 @@ Checks: >
   modernize-use-nullptr,
   modernize-use-override
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(^|/)(include/control|src)/'
+HeaderFilterRegex: '(^|/)(include/(analysis|control|estimation|simulation|system)|src)/'

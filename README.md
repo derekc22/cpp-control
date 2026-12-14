@@ -33,11 +33,17 @@ ctest --preset release
 cmake --build --preset release --target run
 ```
 
-The smoke test builds a consumer of `control::control` and checks a small
-Eigen operation. It does not call SLICOT routines. GitHub Actions runs both
+The smoke tests use `control::control` to check Eigen vector arithmetic and
+CppAD differentiation. They do not call SLICOT routines. GitHub Actions runs both
 build configurations on macOS.
 
 ## Developer tools
+
+Enable automatic formatting once per clone with
+`git config --local core.hooksPath .githooks`. The hook formats each staged
+C++ file in full. It also updates the working copy if it matches the staged
+version. For partially staged files, the working copy stays untouched, so
+`git diff` can show formatting differences alongside your unstaged edits.
 
 CTest discovers GoogleTest cases automatically. Add new test sources to
 `tests/CMakeLists.txt`. Configure with `-DBUILD_TESTING=OFF` to skip GoogleTest.
@@ -53,7 +59,7 @@ The Brewfile includes LLVM and Doxygen. Their targets are available when CMake
 finds the tools. After installing a missing tool, rerun `cmake --preset debug`.
 CI checks formatting, static analysis, and documentation in the Debug job.
 
-Doxygen reads the README and public headers in `include/control/`. Document
+Doxygen reads the README and public headers in `include/`. Document
 headers with `@file`, use `@param` and `@return` for functions, and enclose
 inline equations in `@f$` delimiters for MathJax.
 
@@ -61,6 +67,7 @@ inline equations in `@f$` delimiters for MathJax.
 
 - A C++20 compiler, CMake 3.24 or newer, and Make for the supplied presets.
 - Eigen 3.4 or newer for matrix and vector types.
+- CppAD for automatic differentiation, discovered via `pkg-config` (Homebrew `pkgconf`).
 - SLICOT with its CMake package exporting `SLICOT::slicot`. That package
   finds BLAS and LAPACK. Homebrew supplies both through OpenBLAS and installs
   the Fortran runtime with SLICOT.
@@ -73,7 +80,11 @@ time. Use `cmake --fresh --preset debug` after changing toolchains or providers.
 
 | Path | Purpose |
 | --- | --- |
-| `include/control/` | Public headers |
+| `include/system/` | Shared linear and nonlinear system models |
+| `include/analysis/` | System properties and equilibria |
+| `include/control/` | Controllers and controller design |
+| `include/estimation/` | State estimation |
+| `include/simulation/` | Numerical integration |
 | `src/` | Implementation files and private headers |
 | `examples/` | Standalone programs |
 | `tests/` | CTest executables |

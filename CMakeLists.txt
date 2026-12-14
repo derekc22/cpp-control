@@ -13,7 +13,7 @@ add_library(control INTERFACE)
 add_library(control::control ALIAS control)
 target_compile_features(control INTERFACE cxx_std_20)
 target_include_directories(control INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
-target_link_libraries(control INTERFACE Eigen3::Eigen SLICOT::slicot)
+target_link_libraries(control INTERFACE Eigen3::Eigen PkgConfig::CppAD SLICOT::slicot)
 
 option(CPP_CONTROL_BUILD_EXAMPLES "Build example programs" ${PROJECT_IS_TOP_LEVEL})
 if(CPP_CONTROL_BUILD_EXAMPLES)

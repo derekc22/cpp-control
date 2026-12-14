@@ -17,5 +17,8 @@ if(Eigen3_VERSION VERSION_LESS 3.4)
     message(FATAL_ERROR "cpp-control requires Eigen 3.4 or newer")
 endif()
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CppAD REQUIRED IMPORTED_TARGET cppad)
+
 # SLICOT's config also resolves BLAS and LAPACK.
 find_package(SLICOT CONFIG REQUIRED)

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# GUI Git clients may not inherit the shell's Homebrew LLVM path.
+export PATH="$PATH:/opt/homebrew/opt/llvm/bin:/usr/local/opt/llvm/bin"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git diff --cached --name-only --diff-filter=ACMRT -z -- include src examples tests > "$tmp/files"
+
+# Prepare every replacement before updating the index in one operation.
+while IFS= read -r -d '' file; do
+    case "$file" in
+        *.cpp|*.hpp|*.h|*.tpp) ;;
+        *) continue ;;
+    esac
+
+    entry=$(git ls-files --stage -- ":(literal)$file")
+    mode=${entry%% *}
+    case "$mode" in
+        100644|100755) ;;
+        *) continue ;; # Skip symlinks and submodules.
+    esac
+
+    git cat-file blob ":$file" > "$tmp/original"
+    clang-format --style=file --assume-filename="$file" < "$tmp/original" > "$tmp/formatted"
+    if cmp -s "$tmp/original" "$tmp/formatted"; then
+        continue
+    fi
+
+    old=$(git rev-parse ":$file")
+    new=$(git hash-object -w --stdin < "$tmp/formatted")
+    printf '%s %s\t%s\0' "$mode" "$new" "$file" >> "$tmp/index"
+    printf '%s\0%s\0' "$old" "$file" >> "$tmp/changed"
+done < "$tmp/files"
+
+[[ -s "$tmp/index" ]] || exit 0
+git update-index -z --index-info < "$tmp/index"
+
+# Sync only files that still match their original staged contents.
+while IFS= read -r -d '' old && IFS= read -r -d '' file; do
+    if [[ -f "$file" && ! -L "$file" ]] && git cat-file blob "$old" | cmp -s - "$file"; then
+        git checkout-index --force -- "$file"
+        echo "Formatted $file"
+    else
+        echo "Formatted staged version of $file only. Review the remaining diff."
+    fi
+done < "$tmp/changed"

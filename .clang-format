@@ -4,4 +4,6 @@ UseTab: Never
 ColumnLimit: 100
 PointerAlignment: Left
 NamespaceIndentation: None
+BreakBeforeBraces: Allman
+BreakTemplateDeclarations: Yes
 AllowShortFunctionsOnASingleLine: Empty
