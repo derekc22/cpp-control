@@ -11,10 +11,9 @@ TEST(Dependencies, EigenVectorSum)
 
 TEST(Dependencies, CppADSquareDerivative)
 {
-    using AD = CppAD::AD<double>;
-    std::vector<AD> x{1.0};
+    std::vector<CppAD::AD<double>> x{1.0};
     CppAD::Independent(x);
-    const std::vector<AD> y{x[0] * x[0]};
+    const std::vector<CppAD::AD<double>> y{x[0] * x[0]};
     CppAD::ADFun<double> square(x, y);
 
     const auto derivative = square.Jacobian(std::vector<double>{3.0});

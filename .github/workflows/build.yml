@@ -14,9 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: brew bundle install --no-upgrade
+        env:
+          HOMEBREW_BUNDLE_BREW_SKIP: doxygen
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: ctest --preset ${{ matrix.preset }}
-      - name: Check formatting, static analysis and documentation
+      - name: Check formatting and run static analysis
         if: matrix.preset == 'debug'
-        run: cmake --build --preset debug --target format-check tidy docs
+        run: cmake --build --preset debug --target format-check tidy

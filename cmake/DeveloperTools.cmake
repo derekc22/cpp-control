@@ -1,7 +1,6 @@
 find_program(CLANG_FORMAT clang-format HINTS "${brew_prefix}/opt/llvm/bin")
 find_program(CLANG_TIDY clang-tidy HINTS "${brew_prefix}/opt/llvm/bin")
 
-# Only tooling enumerates files. Build targets list their sources explicitly.
 set(source_dirs include src examples tests)
 foreach(dir IN LISTS source_dirs)
     file(GLOB_RECURSE files CONFIGURE_DEPENDS

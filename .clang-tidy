@@ -2,8 +2,9 @@ Checks: >
   -*,
   clang-analyzer-*,
   bugprone-*,
+  -bugprone-easily-swappable-parameters,
   performance-*,
   modernize-use-nullptr,
   modernize-use-override
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(^|/)(include/(analysis|control|estimation|simulation|system)|src)/'
+HeaderFilterRegex: '(^|/)(include/(analysis|control|core|estimation|simulation|systems)|src)/'

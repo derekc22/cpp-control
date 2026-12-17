@@ -1,6 +1,6 @@
 # cpp-control
 
-C++20 project scaffold for a control systems library inspired by python-control.
+A C++20 control systems library inspired by python-control.
 
 ## Build and run on macOS
 
@@ -45,8 +45,9 @@ C++ file in full. It also updates the working copy if it matches the staged
 version. For partially staged files, the working copy stays untouched, so
 `git diff` can show formatting differences alongside your unstaged edits.
 
-CTest discovers GoogleTest cases automatically. Add new test sources to
-`tests/CMakeLists.txt`. Configure with `-DBUILD_TESTING=OFF` to skip GoogleTest.
+CMake picks up new or removed `.cpp` files under `src/` and `tests/` on the next
+build, including files in subdirectories. CTest discovers GoogleTest cases
+automatically. Configure with `-DBUILD_TESTING=OFF` to skip GoogleTest.
 
 | Command | Purpose |
 | --- | --- |
@@ -57,7 +58,7 @@ CTest discovers GoogleTest cases automatically. Add new test sources to
 
 The Brewfile includes LLVM and Doxygen. Their targets are available when CMake
 finds the tools. After installing a missing tool, rerun `cmake --preset debug`.
-CI checks formatting, static analysis, and documentation in the Debug job.
+The Debug CI job checks formatting and runs static analysis. Generate documentation locally with the docs target.
 
 Doxygen reads the README and public headers in `include/`. Document
 headers with `@file`, use `@param` and `@return` for functions, and enclose
@@ -76,22 +77,4 @@ For a custom installation, set `CMAKE_PREFIX_PATH` to the dependency prefixes
 and choose a BLAS provider matching SLICOT with `-DBLA_VENDOR=...` at configure
 time. Use `cmake --fresh --preset debug` after changing toolchains or providers.
 
-## Layout
-
-| Path | Purpose |
-| --- | --- |
-| `include/system/` | Shared linear and nonlinear system models |
-| `include/analysis/` | System properties and equilibria |
-| `include/control/` | Controllers and controller design |
-| `include/estimation/` | State estimation |
-| `include/simulation/` | Numerical integration |
-| `src/` | Implementation files and private headers |
-| `examples/` | Standalone programs |
-| `tests/` | CTest executables |
-| `cmake/` | Dependency discovery and developer tools |
-| `build/<preset>/` | Generated build files and compile_commands.json |
-
 Link new executables with `target_link_libraries(my_app PRIVATE control::control)`.
-The library is currently an interface target. When adding the first compiled
-source, change `control` to a compiled library, keep its alias, and mark
-implementation-only dependencies private.
